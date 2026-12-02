@@ -1,0 +1,56 @@
+data:
+  dataset_name: YaleB.mat
+  data_dir: ./data
+  n_base_classes: 14
+  n_incremental_tasks: 4
+  batch_size: 64
+  num_workers: 8
+model:
+  hidden_dims:
+  - 256
+  - 128
+  feature_dim: 128
+  attention_replay_dim: 32
+  attention_replay_heads: 4
+  attention_replay_dropout: 0.1
+  attention_replay_temperature: 1.0
+  attention_replay_min_weight: 0.01
+  attention_replay_relational_scale: 0.35
+  attention_replay_max_base_logit: 2.0
+pretrain:
+  n_epochs: 80
+  lr: 0.001
+  save_dir: ./checkpoints/YaleB/ARC_MVCIL/pretrain
+incremental:
+  n_epochs: 50
+  lr: 0.003
+  momentum: 0.9
+  weight_decay: 0.0005
+  gradient_clip_norm: 5.0
+  replay_loss_weight: 2.0
+  current_global_ce_weight: 0.15
+  global_ce_warmup_epochs: 5
+  cosine_classifier_scale: 10.0
+  top_k_views: 2
+  memory_samples_per_class: 0.25
+  reconstructor_rank: 8
+  reconstructor_epochs: 250
+  reconstructor_lr: 0.003
+  reconstructor_norm_loss_weight: 0.05
+  reconstructor_joint_lr_multiplier: 0.2
+  drift_ridge: 0.001
+  drift_target_weight: 1.0
+  drift_aux_proto_weight: 0.05
+  drift_monitor_interval: 10
+  old_recon_group_weight: 1.0
+  old_recon_sampling_ratio: 1.0
+  save_dir: ./checkpoints/YaleB/ARC_MVCIL/incremental
+train:
+  device: auto
+  seed: 5
+logging:
+  log_dir: ./logs
+  level: DEBUG
+  console_level: INFO
+eval:
+  results_dir: ./results
