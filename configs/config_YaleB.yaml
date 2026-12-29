@@ -1,0 +1,88 @@
+data:
+  dataset_name: YaleB.mat
+  data_dir: ./data
+  n_base_classes: 14
+  n_incremental_tasks: 4
+  batch_size: 64
+  num_workers: 8
+
+model:
+  hidden_dims: [256, 128]
+  feature_dim: 128
+  attention_replay_dim: 32
+  attention_replay_heads: 4
+  attention_replay_dropout: 0.10
+  attention_replay_temperature: 1.00
+  attention_replay_min_weight: 0.01
+  attention_replay_relational_scale: 0.35
+  attention_replay_max_base_logit: 2.00
+
+pretrain:
+  load_pretrain: false
+  pretrain_path: ""
+  n_epochs:
+    stage1: 80
+  lr:
+    stage1: 0.001
+  save_dir: ./checkpoints/YaleB/ARC_MVCIL/pretrain
+
+incremental:
+  batch_size: 64
+  n_epochs: 50
+  lr: 0.003
+  optimizer: sgd
+  momentum: 0.9
+  nesterov: true
+  weight_decay: 0.0005
+  gradient_clip_norm: 5.0
+
+  stream_scope: batch
+  replay_loss_weight: 2.0
+  replay_batch_size_multiplier: 1.0
+  current_global_ce_weight: 0.15
+  global_ce_warmup_epochs: 5
+
+  cosine_classifier_scale: 10.0
+  learnable_classifier_scale: false
+
+  top_k_views: 2
+  memory_samples_per_class: 0.25
+
+  reconstructor_rank: 8
+  reconstructor_use_gelu: true
+  reconstructor_epochs: 250
+  reconstructor_lr: 0.003
+  reconstructor_loss_normalize: true
+  reconstructor_norm_loss_weight: 0.05
+  joint_reconstructor_training: true
+  reconstructor_joint_lr_multiplier: 0.2
+
+  use_drift_transport: true
+  drift_ridge: 0.001
+  drift_target_weight: 1.0
+  drift_aux_cls_weight: 0.0
+  drift_aux_proto_weight: 0.05
+  drift_monitor_interval: 10
+
+  reconstructor_balance_new_old: true
+  old_recon_group_weight: 1.0
+  old_recon_sampling_ratio: 1.0
+  train_reconstructor_after_last_task: false
+
+  save_dir: ./checkpoints/YaleB/ARC_MVCIL/incremental
+
+train:
+  device: auto
+  seed: 27
+  pin_data_on_gpu: true
+
+logging:
+  log_dir: ./logs
+  level: DEBUG
+  console_level: INFO
+
+eval:
+  save_results: true
+  results_dir: ./results
+  inference_head: ncm
+  report_auxiliary_ncm: false
